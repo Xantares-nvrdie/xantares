@@ -93,3 +93,5 @@ bun.lockb
 /.kiro/
 
 *.glb
+
+!public/models/gta5finalsmartrig.glb
