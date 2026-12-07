@@ -8,7 +8,7 @@ import { GithubCard } from '@/components/bento/github-card'
 import { GreetingCard } from '@/components/bento/greeting-card'
 import { HorseCard } from '@/components/bento/horse-card'
 import { TerminalCard } from '@/components/bento/terminal-card'
-import Silk from '@/components/Silk'
+import Silk from '@/components/ui/silk'
 import { ProjectShowcase } from '@/components/showcase/project-showcase'
 import { WindowFrame } from '@/components/ui/window-frame'
 
@@ -48,8 +48,8 @@ export default function Home() {
 									<TerminalCard className="size-full border-none" />
 								</BentoCard>
 
-								{/* Sertifikasi yang sedang berjalan, border putus-putus = belum diraih */}
-								<BentoCard className="border-dashed border-neutral-700">
+								{/* Sertifikasi & prestasi yang sudah diraih */}
+								<BentoCard className="p-0">
 									<CertificationCard className="flex-1" />
 								</BentoCard>
 

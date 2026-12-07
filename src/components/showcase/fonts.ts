@@ -5,8 +5,8 @@ import { Bebas_Neue, Space_Grotesk } from 'next/font/google'
  * bawah lipatan, jadi font tidak ikut membebani muatan awal halaman.
  */
 
-/** Wordmark NusaRoute (font heading aslinya). */
+/** Wordmark NusaRoute dan Kalkurasa. */
 export const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['700'], preload: false })
 
-/** Wordmark OZPECK (font display aslinya). */
+/** Wordmark Data Slayer 4.0. */
 export const bebasNeue = Bebas_Neue({ subsets: ['latin'], weight: ['400'], preload: false })

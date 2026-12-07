@@ -217,62 +217,46 @@
 	transform: translateX(40%) rotate(12deg);
 }
 
-.project-card-arrow {
+.project-cover-art {
+	transition: transform 700ms cubic-bezier(0.2, 0.7, 0, 1);
+}
+
+.project-card:hover .project-cover-art {
+	transform: scale(1.045);
+}
+
+.project-cover-vignette {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	background: linear-gradient(to top, rgb(20 11 33 / 42%) 0%, transparent 45%);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 400ms ease;
+}
+
+.project-card:hover .project-cover-vignette,
+.project-card:focus-visible .project-cover-vignette {
+	opacity: 1;
+}
+
+.project-card-cta {
 	z-index: 5;
 	opacity: 0;
-	transform: translateY(-8px) scale(0.92);
-	transition: opacity 250ms ease, transform 250ms ease;
+	transform: translateY(8px);
+	transition:
+		opacity 280ms ease,
+		transform 420ms cubic-bezier(0.2, 0.7, 0, 1);
 }
 
-.project-card:hover .project-card-arrow,
-.project-card:focus-visible .project-card-arrow {
+.project-card:hover .project-card-cta,
+.project-card:focus-visible .project-card-cta {
 	opacity: 1;
-	transform: translateY(0) scale(1);
+	transform: translateY(0);
 }
 
-/*
- * Deskripsi proyek. Di perangkat yang bisa hover, deskripsi muncul sebagai panel kaca yang naik dari bawah
- * cover saat kartu di-hover atau difokus keyboard. Di layar sentuh (tanpa hover) panel disembunyikan dan
- * deskripsi tampil sebagai teks biasa di bawah judul. Hanya salah satu yang tampil, jadi pembaca layar
- * tidak membacanya dua kali.
- */
-.project-card-info {
-	display: none;
-}
-
+/* Di desktop (bisa hover), caption pendek di bawah judul disembunyikan karena detail lengkap ada di modal. */
 @media (hover: hover) {
-	.project-card-info {
-		position: absolute;
-		right: 0.75rem;
-		bottom: 0.75rem;
-		left: 0.75rem;
-		z-index: 5;
-		display: block;
-		max-height: calc(100% - 4.5rem);
-		overflow: hidden;
-		padding: 0.85rem 1rem;
-		border: 1px solid rgb(255 255 255 / 12%);
-		border-radius: 16px;
-		background: rgb(20 11 33 / 78%);
-		box-shadow: 0 14px 30px -18px rgb(10 4 20 / 80%);
-		color: #f3edff;
-		font-size: clamp(0.72rem, 6cqw, 0.85rem);
-		line-height: 1.45;
-		opacity: 0;
-		transform: translateY(calc(100% + 0.75rem));
-		transition:
-			opacity 300ms ease,
-			transform 550ms cubic-bezier(0.2, 0.7, 0, 1);
-		-webkit-backdrop-filter: blur(14px);
-		backdrop-filter: blur(14px);
-	}
-
-	.project-card:hover .project-card-info,
-	.project-card:focus-visible .project-card-info {
-		opacity: 1;
-		transform: translateY(0);
-	}
-
 	.project-card-caption {
 		display: none;
 	}
@@ -300,11 +284,36 @@
 	bottom: 0;
 }
 
+/* Modal detail proyek: muncul naik sedikit, backdrop memudar. */
+@keyframes project-modal-in {
+	from {
+		opacity: 0;
+		transform: translateY(24px) scale(0.98);
+	}
+}
+
+@keyframes project-modal-backdrop-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.project-modal[open] {
+		animation: project-modal-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.project-modal[open]::backdrop {
+		animation: project-modal-backdrop-in 300ms ease;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.project-cover,
+	.project-cover-art,
 	.project-cover-shine,
-	.project-card-arrow,
-	.project-card-info {
+	.project-cover-vignette,
+	.project-card-cta {
 		transition: none;
 	}
 

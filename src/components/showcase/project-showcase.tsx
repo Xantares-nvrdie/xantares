@@ -1,20 +1,39 @@
 'use client'
 
-import * as React from 'react'
-import Image from 'next/image'
 import { IconArrowUpRight } from '@tabler/icons-react'
+import Image from 'next/image'
+import * as React from 'react'
 
 import { MetallicPaint } from '@/components/ui/metallic-paint'
 import { cn } from '@/lib/utils'
 import { bebasNeue, spaceGrotesk } from './fonts'
+import { ProjectModal } from './project-modal'
+
+type ProjectHighlight = {
+	title: string
+	body: string
+}
 
 type Project = {
 	title: string
 	tags: string[]
 	/** Ringkasan singkat (sekitar 120 karakter supaya muat di kartu kecil). Muncul saat kartu di-hover. */
 	description?: string
-	/** Tautan proyek. Kosong = kartu tampil tanpa tautan (misalnya repo privat). */
-	href?: string
+	/** Kalimat pembuka satu baris di bawah judul modal. */
+	tagline?: string
+	/** Masalah atau konteks yang melatarbelakangi proyek. Pisah paragraf dengan "\n\n". */
+	problem?: string
+	/** Penjelasan cara kerja proyek di modal. Kosong = kartu tidak bisa diklik (placeholder). */
+	overview?: string
+	/** Peran kamu di proyek ini. Kosong = bagian "Peran saya" disembunyikan. */
+	role?: string
+	/** Ukuran atau konteks tim (misalnya "Proyek individu" atau "Tim 3 orang"). */
+	team?: string
+	/** Poin-poin teknis dengan judul dan penjelasan. */
+	highlights?: ProjectHighlight[]
+	stack?: string[]
+	/** Tautan repositori GitHub. Kosong = modal menampilkan "Repo privat". */
+	repo?: string
 	/** Warna latar cover. */
 	color: string
 	/** Isi cover (logo atau visual proyek). Kosong = cover warna solid sebagai placeholder. */
@@ -24,7 +43,6 @@ type Project = {
 
 /**
  * Posisi setiap karya sengaja ditentukan sendiri, bukan dibagi rata per kolom.
- * Tiga karya teratas sudah asli; sisanya masih placeholder berwarna solid.
  */
 const PROJECTS: Project[] = [
 	{
@@ -32,7 +50,47 @@ const PROJECTS: Project[] = [
 		tags: ['Fullstack', 'Blockchain', 'Cryptography'],
 		description:
 			'E-procurement dengan penawaran tertutup. Harga dienkripsi di browser, dikunci lewat skema commit-reveal, dan dicatat di smart contract Ethereum.',
-		href: 'https://tendersealkupie.vercel.app/',
+		tagline:
+			'Sistem e-procurement terdesentralisasi dengan penawaran tertutup berbasis kriptografi zero-knowledge dan skema commit-reveal.',
+		problem:
+			'Proses pengadaan konvensional rentan terhadap kebocoran harga, manipulasi penawaran, dan kolusi karena panitia atau administrator server bisa melihat angka penawaran peserta sebelum batas waktu tender berakhir.',
+		overview:
+			'TenderSeal memindahkan kepercayaan dari admin server ke kriptografi dan blockchain.\n\nVendor mengenkripsi harga penawaran beserta dokumennya langsung di browser sebelum dikirim. Selama tender berlangsung, server hanya berperan sebagai relayer yang mencatat hash komitmen ke smart contract Ethereum. Saat tahap reveal dibuka, vendor mendekripsi penawaran dengan PIN lokalnya, sistem memverifikasi kecocokan hash on-chain, lalu memeringkat vendor otomatis memakai formula Z-Score.',
+		role: 'Fullstack & Blockchain Developer — membangun arsitektur aplikasi, enkripsi client-side, integrasi smart contract Solidity, dan modul backend ElysiaJS.',
+		team: 'Tim 3 orang (kontributor utama)',
+		highlights: [
+			{
+				title: 'Enkripsi Client-Side & Commit-Reveal',
+				body: 'Harga penawaran dan dokumen dienkripsi lokal di browser menggunakan AES-GCM 256-bit dengan derivasi kunci Argon2id. PIN dekripsi tetap offline di sisi vendor sehingga admin server pun tidak pernah melihat angka aslinya.'
+			},
+			{
+				title: 'Audit On-Chain (Hybrid Blockchain)',
+				body: 'Status tender dan hash komitmen dicatat secara permanen di smart contract Solidity (EVM) lewat Ethers.js, menjamin penawaran tidak bisa diubah diam-diam dan dapat diaudit secara publik.'
+			},
+			{
+				title: 'Mesin Evaluasi Z-Score Otomatis',
+				body: 'Setelah fase dekripsi selesai, sistem menghitung dan menyusun peringkat vendor terbaik secara transparan menggunakan formula Z-Score terstandarisasi.'
+			},
+			{
+				title: 'RBAC Multi-Peran & Audit Log',
+				body: 'Dashboard dan hak akses terpisah untuk System Admin, Procurement Officer, dan Vendor dengan Better-Auth, manajemen undangan organisasi, serta pencatatan audit log.'
+			}
+		],
+		stack: [
+			'Next.js',
+			'React',
+			'Tailwind CSS',
+			'ElysiaJS',
+			'Bun',
+			'PostgreSQL',
+			'Drizzle ORM',
+			'Better-Auth',
+			'Supabase Storage',
+			'Solidity',
+			'Ethers.js',
+			'Web Crypto API'
+		],
+		repo: 'https://github.com/Xantares-nvrdie/tenderseal',
 		color: '#0a0a0a',
 		cover: (
 			<>
@@ -59,7 +117,46 @@ const PROJECTS: Project[] = [
 		tags: ['Fullstack', 'EdTech'],
 		description:
 			'Asisten guru kelas inklusif: mengubah hambatan belajar yang diamati jadi intervensi terstruktur, lalu memantau hasilnya.',
-		href: 'https://inklusa-delta.vercel.app/',
+		tagline:
+			'Web-based decision support system untuk membantu guru kelas inklusif mengubah pengamatan hambatan belajar menjadi intervensi terstruktur.',
+		problem:
+			'Guru reguler di kelas inklusif kerap menemui siswa dengan hambatan belajar spesifik, tetapi kesulitan menentukan strategi pendampingan yang konkret dan berbasis bukti tanpa melangkahi ranah diagnosis medis atau psikologis.',
+		overview:
+			'Inklusa dirancang mengikuti siklus Observe → Understand → Act → Reflect dengan prinsip learning difficulty ≠ lack of understanding.\n\nAlih-alih mendiagnosis siswa, sistem membantu guru mencatat hambatan belajar yang tampak di kelas (Observed Learning Barrier), menyarankan strategi berbasis prinsip Universal Design for Learning (UDL), lalu menyusunnya menjadi Action Plan yang dievaluasi dampaknya secara berkala.',
+		role: 'Fullstack Developer — merancang alur Quick Check, basis pengetahuan intervensi, backend API ElysiaJS + OpenAPI, skema Drizzle, dan antarmuka responsif dwibahasa.',
+		team: 'Tim 2 orang (kontributor utama)',
+		highlights: [
+			{
+				title: 'Quick Check 4 Tahap (< 2 Menit)',
+				body: 'Guru memilih konteks siswa, kategori hambatan, dan klarifikasi perilaku untuk langsung menerima rekomendasi 2–3 Possible Supports lengkap dengan alasan kecocokan (Why it fits) dan riwayat efektivitasnya.'
+			},
+			{
+				title: 'Action Plan & Evaluasi Longitudinal',
+				body: 'Setiap intervensi punya tujuan terukur, siklus status (Planned, In Progress, Needs Reflection, Completed), dan refleksi 4 tingkat yang terekam di timeline profil siswa.'
+			},
+			{
+				title: 'Portal Admin & Kurasi Pengetahuan',
+				body: 'Pengelolaan akun guru dengan alur persetujuan pendaftaran, manajemen kelas/siswa, kurasi pustaka intervensi, serta pemantauan agregat efektivitas strategi.'
+			},
+			{
+				title: 'Mobile-First & Dwibahasa',
+				body: 'Antarmuka responsif dengan Mobile Tab Bar dan Bottom-Sheet, dukungan Bahasa Indonesia dan Inggris, serta dokumentasi API interaktif berbasis Swagger/OpenAPI.'
+			}
+		],
+		stack: [
+			'Next.js 16',
+			'React 19',
+			'TypeScript',
+			'Tailwind CSS 4',
+			'Framer Motion',
+			'ElysiaJS',
+			'PostgreSQL',
+			'Drizzle ORM',
+			'Better-Auth',
+			'OpenAPI',
+			'Bun'
+		],
+		repo: 'https://github.com/Xantares-nvrdie/inklusa',
 		color: '#dff1ed',
 		cover: (
 			<div className="relative size-full">
@@ -79,7 +176,41 @@ const PROJECTS: Project[] = [
 		tags: ['Fullstack', 'Next.js', 'Elysia'],
 		description:
 			'Platform untuk melaporkan dan mencari barang hilang, yang mempertemukan barang temuan dengan pemiliknya secara cepat dan aman.',
-		href: 'https://github.com/Xantares-nvrdie/lost-and-found',
+		tagline:
+			'Platform pelaporan dan klaim barang hilang–temuan dengan verifikasi admin agar barang kembali ke pemilik yang tepat.',
+		problem:
+			'Informasi barang hilang dan temuan sering tercecer di banyak grup pesan tanpa katalog yang bisa dicari dan tanpa proses verifikasi, sehingga rawan diklaim oleh pihak yang bukan pemilik aslinya.',
+		overview:
+			'Lost & Found menyatukan laporan kehilangan dan laporan barang temuan dalam satu katalog terstruktur.\n\nPengguna dapat melaporkan barang hilang atau temuan beserta detail lokasinya, mencari kecocokan di daftar barang, lalu mengajukan claim request yang harus diverifikasi terlebih dahulu melalui panel admin sebelum barang diserahterimakan.',
+		role: 'Solo Fullstack Developer — merancang skema relasional PostgreSQL, API modular ElysiaJS dengan klien type-safe Eden, autentikasi admin, dan seluruh antarmuka Next.js.',
+		team: 'Proyek individu',
+		highlights: [
+			{
+				title: 'Alur Klaim Terverifikasi',
+				body: 'Memisahkan entitas lost reports, found items, dan claim requests sehingga setiap pengajuan klaim barang ditinjau dan disetujui admin terlebih dahulu.'
+			},
+			{
+				title: 'API Modular & Type-Safe End-to-End',
+				body: 'Backend ElysiaJS dibagi per modul domain (lost-reports, found-items, claim-requests, admin-users) dan dikonsumsi langsung dari Next.js lewat Eden dengan dokumentasi OpenAPI otomatis.'
+			},
+			{
+				title: 'Dashboard Admin Terproteksi',
+				body: 'Panel khusus admin dengan middleware autentikasi untuk memoderasi laporan masuk, mengelola barang temuan, dan memproses status klaim.'
+			}
+		],
+		stack: [
+			'Next.js 16',
+			'React 19',
+			'TypeScript',
+			'Tailwind CSS',
+			'ElysiaJS',
+			'Eden',
+			'PostgreSQL',
+			'Drizzle ORM',
+			'Better-Auth',
+			'OpenAPI'
+		],
+		repo: 'https://github.com/Xantares-nvrdie/lost-and-found',
 		color: '#120b1d',
 		// Logo cairan logam yang bergerak, parameternya sama dengan hero di repo OSTRICT.
 		// (tintColor di sana "#562ba4ff" yang 8 digit, sehingga efektifnya putih.)
@@ -107,7 +238,47 @@ const PROJECTS: Project[] = [
 		tags: ['Microservices', 'Go', 'Kafka'],
 		description:
 			'Platform logistik dari 10 microservice Go yang terhubung lewat Kafka: cek tarif, dispatch kurir otomatis, dan pelacakan paket.',
-		href: 'https://github.com/Iqbaalz28/NusaRoute',
+		tagline:
+			'Platform logistik terdistribusi berbasis arsitektur microservices Go dan event-driven Apache Kafka, dari cek tarif hingga pelacakan paket real-time.',
+		problem:
+			'Operasi logistik mencakup banyak proses paralel—perhitungan ongkir, pembayaran, penugasan kurir, penyortiran di hub, dan pelacakan paket—yang mudah menjadi bottleneck serta sulit diskalakan jika digabung dalam satu layanan monolitik.',
+		overview:
+			'NusaRoute memecah proses logistik ke dalam 10+ microservice Go (Clean Architecture) yang masing-masing memegang bounded context dan database sendiri, dihubungkan oleh custom API Gateway dan Apache Kafka.\n\nDibangun sebagai tugas besar Distributed, Parallel & Cloud Computing, sistem ini menerapkan pola keandalan terdistribusi seperti Outbox Pattern, Saga Pattern untuk auto-cancel pembayaran, at-least-once delivery, serta Redis Distributed Lock untuk cron job di Kubernetes.',
+		role: 'Backend & Data Engineer — menginisialisasi skema Data Warehouse dan integrasi database untuk Analytics Service, merapikan layanan Order & User, serta perbaikan pipeline CI/CD Jenkins.',
+		team: 'Tim 5 orang (Tugas Besar DPCC — UPI)',
+		highlights: [
+			{
+				title: 'Event-Driven Microservices & gRPC',
+				body: 'Layanan User, Payment, Pricing, Order, Courier, Dispatch, Hub, Tracking, Notification, Resolution, dan Analytics berkomunikasi asinkron lewat Kafka serta gRPC untuk pencarian kurir terdekat.'
+			},
+			{
+				title: 'Pola Keandalan Sistem Terdistribusi',
+				body: 'Menerapkan Outbox Pattern (tulis event ke tabel outbox secara ACID sebelum publish ke Kafka), Saga Pattern untuk orkestrasi gagal bayar, dan Redis Distributed Lock agar cron SLA tidak bentrok antar-pod.'
+			},
+			{
+				title: 'Polyglot Persistence (Database-per-Service)',
+				body: 'PostgreSQL untuk data transaksional dan OLAP Data Warehouse, MongoDB untuk ledger tracking real-time & notifikasi, serta Redis untuk caching dan rate limiting di API Gateway.'
+			},
+			{
+				title: 'Infrastruktur Cloud-Native & Observability',
+				body: 'Dikontainerisasi dengan Docker, diorkestrasi di Kubernetes (Azure AKS, HPA, Istio), provisi IaC lewat Terraform, CI/CD Jenkins, serta monitoring Prometheus & Grafana.'
+			}
+		],
+		stack: [
+			'Go',
+			'Apache Kafka',
+			'gRPC',
+			'Next.js',
+			'PostgreSQL',
+			'MongoDB',
+			'Redis',
+			'Docker',
+			'Kubernetes',
+			'Terraform',
+			'Jenkins',
+			'Prometheus'
+		],
+		repo: 'https://github.com/Iqbaalz28/NusaRoute',
 		color: '#fdfbf7',
 		// Logo aslinya digambar lewat CSS di navbar NusaRoute: belah ketupat coral + wordmark Space Grotesk.
 		cover: (
@@ -130,40 +301,140 @@ const PROJECTS: Project[] = [
 		layout: 'md:col-span-3 md:col-start-1 md:row-span-4 md:row-start-8'
 	},
 	{
-		title: 'Ozpeck',
-		tags: ['Fullstack', 'E-commerce'],
+		title: 'Kalkurasa',
+		tags: ['Fullstack', 'Next.js', 'Go'],
 		description:
-			'E-commerce paket perlengkapan kuliah untuk mahasiswa baru, dengan mesin promo, pencarian Meilisearch, dan dashboard admin.',
-		// Repo-nya privat dan belum ada URL live, jadi kartu ini tidak bertaut ke mana pun.
-		color: '#f5f2eb',
-		// Wordmark brutalist aslinya: OZPECK (Bebas Neue) dengan titik merah, border tebal, bayangan keras.
+			'Sistem keputusan pesanan dan kapasitas untuk UMKM kuliner pre-order: evaluasi 4 gerbang (kapasitas, margin, kas, lead time) otomatis.',
+		tagline:
+			'Kalkulasi + Rasa — sistem keputusan pesanan, kapasitas dapur, dan proyeksi kas untuk UMKM kuliner berbasis pre-order (GTNIC 2026).',
+		problem:
+			'UMKM kuliner pre-order biasanya menerima pesanan lewat chat sambil menebak apakah dapur masih muat, harga masih untung, dan kas cukup untuk belanja bahan. Akibatnya pesanan menumpuk di satu hari, margin tergerus diskon, dan kas kering sebelum pelunasan masuk.',
+		overview:
+			'Kalkurasa mengubah tebakan operasional itu menjadi empat gerbang keputusan otomatis (G1 Kapasitas, G2 Margin, G3 Kas, G4 Lead Time) yang dihitung di engine Go deterministik.\n\nPesanan kecil yang lolos keempat gerbang diterima otomatis. Bila ada gerbang yang gagal, sistem menyusun tawaran balik—tanggal produksi terdekat yang muat, harga minimal, dan DP dinamis—supaya pemilik bisa memutuskan langsung lewat DecisionCard.',
+		role: 'Fullstack Developer — membangun UI operasional responsif (proyeksi kas 14 hari, feed audit mobile, jadwal karyawan), alur demo interaktif multi-peran, serta konfigurasi CORS & integrasi frontend Next.js ke backend Go.',
+		team: 'Tim 2 orang (Proyek GTNIC 2026)',
+		highlights: [
+			{
+				title: 'Decision Engine 4 Gerbang (Deterministik)',
+				body: 'Seluruh rumus bisnis dipusatkan di paket backend/internal/engine (Go) menggunakan shopspring/decimal agar perhitungan uang dan kapasitas bebas error floating-point, serta mengunci kapasitas harian dengan PostgreSQL SELECT ... FOR UPDATE.'
+			},
+			{
+				title: 'DecisionCard & Tawaran Balik Otomatis',
+				body: 'Menampilkan status 4 gerbang dan dampak pesanan terhadap utilisasi, margin, serta titik terendah kas—lengkap dengan saran tanggal alternatif, harga minimal, dan DP dinamis.'
+			},
+			{
+				title: 'Operasional Dapur & Proyeksi Kas 14 Hari',
+				body: 'Kalender kapasitas per sumber daya (oven, tenaga kerja), daftar belanja bahan dari pesanan terkonfirmasi, manajemen tugas karyawan, KPI operasional, dan proyeksi kas harian.'
+			},
+			{
+				title: 'RBAC Multi-Peran & Sesi Satu Origin',
+				body: 'Dashboard terpisah untuk Pemilik, Manajer, Karyawan, Admin, dan Pelanggan dengan JWT HttpOnly cookie yang diteruskan lewat Next.js rewrites; karyawan tidak pernah menerima data harga, margin, atau kas.'
+			}
+		],
+		stack: [
+			'Next.js 15',
+			'React 19',
+			'TypeScript',
+			'Tailwind CSS',
+			'Go',
+			'Gin',
+			'PostgreSQL',
+			'Supabase',
+			'pgx',
+			'JWT'
+		],
+		repo: 'https://github.com/Xantares-nvrdie/kalkurasa',
+		color: '#fff8ee',
 		cover: (
-			<div className="flex flex-col items-center gap-[7cqw]">
-				<span
-					className={cn(
-						bebasNeue.className,
-						'border-[5px] border-[#0a0a0a] bg-[#faf8f3] px-[0.28em] pt-[0.14em] pb-[0.04em] text-[25cqw] leading-none text-[#0a0a0a] shadow-[8px_8px_0_#0a0a0a] transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'
-					)}
-				>
-					OZPECK<span className="text-[#e53935]">.</span>
-				</span>
-				<span className="font-mono text-[5cqw] font-bold tracking-[0.2em] whitespace-nowrap text-[#0a0a0a] uppercase">
-					Campus Starter Pack
-				</span>
-			</div>
+			<>
+				<div
+					className="absolute inset-0 bg-[radial-gradient(65%_55%_at_50%_48%,rgb(251_146_60/0.22),transparent_72%)]"
+					aria-hidden="true"
+				/>
+				<div className="relative flex flex-col items-center gap-[5cqw]">
+					<div className="relative size-[44cqw] max-w-[140px] max-h-[140px] transition-transform duration-500 group-hover:scale-105">
+						<Image
+							src="/projects/kalkurasa.svg"
+							alt=""
+							fill
+							sizes="(min-width: 768px) 18vw, 45vw"
+							className="object-contain"
+						/>
+					</div>
+					<span
+						className={cn(
+							spaceGrotesk.className,
+							'text-[13cqw] leading-none font-bold tracking-tight text-[#12100e]'
+						)}
+					>
+						Kalkurasa
+					</span>
+				</div>
+			</>
 		),
 		layout: 'md:col-span-3 md:col-start-5 md:row-span-4 md:row-start-10'
 	},
 	{
-		title: 'Design System Kit',
-		tags: ['Figma', 'Design System'],
-		href: '#',
-		color: '#9e2334',
+		title: 'Data Slayer 4.0',
+		tags: ['Machine Learning', 'Data Science', 'Python'],
+		description:
+			'Proyek kompetisi Machine Learning Data Slayer 4.0: eksplorasi data, feature engineering, pemodelan prediktif, dan evaluasi model.',
+		tagline:
+			'Solusi Machine Learning untuk kompetisi Data Slayer 4.0 — dari pembersihan data dan feature engineering hingga optimasi model prediktif.',
+		// TODO: isi masalah/dataset spesifik dari lomba Data Slayer 4.0 yang kamu kerjakan.
+		problem:
+			'Kompetisi Data Slayer 4.0 menuntut pipeline Machine Learning yang rapi untuk mengolah dataset mentah yang kompleks menjadi prediksi akurat dengan generalisasi yang baik terhadap data uji.',
+		// TODO: ceritakan alur eksperimen, model terbaik, dan metrik evaluasinya (misalnya F1/RMSE/AUC).
+		overview:
+			'Membangun pipeline end-to-end mulai dari Exploratory Data Analysis (EDA), penanganan missing value dan outlier, feature engineering, hingga perbandingan dan hyperparameter tuning beberapa algoritma Machine Learning.\n\nValidasi dilakukan dengan skema cross-validation untuk menjaga konsistensi skor antara data latih dan data uji.',
+		// TODO: isi peran spesifikmu, ukuran tim, dan pencapaian (misalnya finalis / peringkat leaderboard).
+		role: undefined,
+		team: undefined,
+		highlights: [
+			{
+				title: 'Exploratory Data Analysis & Preprocessing',
+				body: 'Analisis distribusi fitur, deteksi anomali, serta pembersihan dan transformasi data agar siap dilatih.'
+			},
+			{
+				title: 'Feature Engineering & Seleksi Fitur',
+				body: 'Merancang fitur turunan yang relevan dengan domain masalah untuk meningkatkan daya prediksi model.'
+			},
+			{
+				title: 'Modeling, Tuning & Validasi',
+				body: 'Eksperimen beberapa kandidat model, tuning hyperparameter, dan evaluasi berbasis cross-validation untuk mencegah overfitting.'
+			}
+		],
+		// TODO: sesuaikan library/model yang dipakai (misalnya XGBoost, LightGBM, CatBoost, PyTorch, Optuna).
+		stack: ['Python', 'Pandas', 'Scikit-learn', 'Jupyter Notebook'],
+		// TODO: tambahkan URL repo GitHub jika sudah dipublikasikan.
+		repo: undefined,
+		color: '#13111c',
+		cover: (
+			<>
+				<div
+					className="absolute inset-0 bg-[radial-gradient(65%_55%_at_50%_45%,rgb(139_92_246/0.32),transparent_72%)]"
+					aria-hidden="true"
+				/>
+				<div className="relative flex flex-col items-center gap-[5cqw] text-center">
+					<span className="rounded-full border border-violet-300/30 bg-violet-400/10 px-[0.8em] py-[0.3em] font-mono text-[6cqw] tracking-[0.16em] text-violet-200 uppercase">
+						ML Competition
+					</span>
+					<span
+						className={cn(
+							bebasNeue.className,
+							'text-[22cqw] leading-[0.88] tracking-[0.04em] text-[#f6f1ff]'
+						)}
+					>
+						DATA SLAYER <span className="text-violet-400">4.0</span>
+					</span>
+				</div>
+			</>
+		),
 		layout: 'md:col-span-2 md:col-start-10 md:row-span-3 md:row-start-8'
 	}
 ]
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
 	const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
 		const bounds = event.currentTarget.getBoundingClientRect()
 		event.currentTarget.style.setProperty('--card-x', `${event.clientX - bounds.left}px`)
@@ -183,25 +454,26 @@ function ProjectCard({ project }: { project: Project }) {
 			>
 				{project.cover && (
 					// Container query: isi cover (misalnya wordmark) bisa diskalakan dengan unit cqw mengikuti lebar kartu.
-					<div className="absolute inset-0 z-[1] flex items-center justify-center p-[16%] [container-type:inline-size]">
+					<div className="project-cover-art absolute inset-0 z-[1] flex items-center justify-center p-[16%] [container-type:inline-size]">
 						{project.cover}
 					</div>
 				)}
 				<div className="project-cover-grain" aria-hidden="true" />
 				<div className="project-cover-shine" aria-hidden="true" />
-				{project.href && (
-					<span className="project-card-arrow absolute top-4 right-4 flex size-10 items-center justify-center rounded-full bg-[#f6f0ff]/90 text-[#281340]">
-						<IconArrowUpRight className="size-5" />
+				<div className="project-cover-vignette" aria-hidden="true" />
+				{project.overview && (
+					<span className="project-card-cta absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1b0f2a]/80 px-3.5 py-1.5 font-mono text-[10px] leading-none tracking-[0.09em] text-[#f6f1ff] uppercase shadow-[0_12px_28px_-10px_rgb(10_4_20/0.8)] backdrop-blur-md">
+						Lihat detail
+						<IconArrowUpRight className="size-3.5" aria-hidden="true" />
 					</span>
 				)}
-				{project.description && <p className="project-card-info">{project.description}</p>}
 			</div>
 
 			<div className="flex flex-col gap-1 px-0.5">
 				<span className="font-mono text-[10px] leading-none tracking-[0.09em] text-[#523d69] uppercase">
 					{project.tags.join(' / ')}
 				</span>
-				<span className="font-serif text-[25px] leading-none text-[#2b1741] sm:text-[28px]">
+				<span className="font-serif text-[25px] leading-none text-[#2b1741] transition-transform duration-500 ease-out group-hover:translate-x-1 sm:text-[28px]">
 					{project.title}
 				</span>
 				{project.description && (
@@ -213,7 +485,7 @@ function ProjectCard({ project }: { project: Project }) {
 		</>
 	)
 
-	if (!project.href) {
+	if (!project.overview) {
 		return (
 			<div onPointerMove={handlePointerMove} className={className}>
 				{content}
@@ -221,17 +493,16 @@ function ProjectCard({ project }: { project: Project }) {
 		)
 	}
 
-	const external = project.href.startsWith('http')
 	return (
-		<a
-			href={project.href}
-			target={external ? '_blank' : undefined}
-			rel={external ? 'noopener noreferrer' : undefined}
+		<button
+			type="button"
+			aria-haspopup="dialog"
+			onClick={() => onOpen(project)}
 			onPointerMove={handlePointerMove}
-			className={className}
+			className={cn(className, 'cursor-pointer text-left')}
 		>
 			{content}
-		</a>
+		</button>
 	)
 }
 
@@ -269,6 +540,7 @@ function useWaterRipple() {
 /** Editorial project composition inspired by Emotion Agency's deliberately uneven art direction. */
 function ProjectShowcase({ className, ...props }: React.ComponentProps<'section'>) {
 	const setSectionNode = useWaterRipple()
+	const [activeProject, setActiveProject] = React.useState<Project | null>(null)
 
 	return (
 		<section
@@ -349,12 +621,15 @@ function ProjectShowcase({ className, ...props }: React.ComponentProps<'section'
 
 				<div className="relative grid grid-cols-1 gap-x-6 gap-y-11 md:auto-rows-[64px] md:grid-cols-12 md:gap-y-8 lg:auto-rows-[72px]">
 					{PROJECTS.map((project) => (
-						<ProjectCard key={project.title} project={project} />
+						<ProjectCard key={project.title} project={project} onOpen={setActiveProject} />
 					))}
 				</div>
 			</div>
+
+			<ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
 		</section>
 	)
 }
 
 export { ProjectShowcase }
+export type { Project }
