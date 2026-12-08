@@ -284,6 +284,20 @@
 	bottom: 0;
 }
 
+/* Transisi halus saat live preview berganti proyek di desktop. */
+@keyframes project-preview-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.project-preview-swap {
+		animation: project-preview-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+}
+
 /* Modal detail proyek: muncul naik sedikit, backdrop memudar. */
 @keyframes project-modal-in {
 	from {
