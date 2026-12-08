@@ -38,7 +38,6 @@ type Project = {
 	color: string
 	/** Isi cover (logo atau visual proyek). Kosong = cover warna solid sebagai placeholder. */
 	cover?: React.ReactNode
-	layout: string
 }
 
 /**
@@ -109,8 +108,7 @@ const PROJECTS: Project[] = [
 					/>
 				</div>
 			</>
-		),
-		layout: 'md:col-span-3 md:col-start-1 md:row-span-5 md:row-start-1'
+		)
 	},
 	{
 		title: 'Inklusa',
@@ -168,8 +166,7 @@ const PROJECTS: Project[] = [
 					className="object-contain"
 				/>
 			</div>
-		),
-		layout: 'md:col-span-2 md:col-start-6 md:row-span-3 md:row-start-4'
+		)
 	},
 	{
 		title: 'Lost & Found',
@@ -230,8 +227,7 @@ const PROJECTS: Project[] = [
 				// Gambar logonya punya ruang kosong di sekeliling, jadi canvas dibuat lebih lebar dari area cover.
 				className="w-[130%] max-w-[28rem] shrink-0"
 			/>
-		),
-		layout: 'md:col-span-3 md:col-start-10 md:row-span-5 md:row-start-1'
+		)
 	},
 	{
 		title: 'NusaRoute',
@@ -297,8 +293,7 @@ const PROJECTS: Project[] = [
 					NusaRoute
 				</div>
 			</>
-		),
-		layout: 'md:col-span-3 md:col-start-1 md:row-span-4 md:row-start-8'
+		)
 	},
 	{
 		title: 'Kalkurasa',
@@ -371,8 +366,7 @@ const PROJECTS: Project[] = [
 					</span>
 				</div>
 			</>
-		),
-		layout: 'md:col-span-3 md:col-start-5 md:row-span-4 md:row-start-10'
+		)
 	},
 	{
 		title: 'Data Slayer 4.0',
@@ -429,79 +423,51 @@ const PROJECTS: Project[] = [
 					</span>
 				</div>
 			</>
-		),
-		layout: 'md:col-span-2 md:col-start-10 md:row-span-3 md:row-start-8'
+		)
 	}
 ]
 
-function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
-	const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
-		const bounds = event.currentTarget.getBoundingClientRect()
-		event.currentTarget.style.setProperty('--card-x', `${event.clientX - bounds.left}px`)
-		event.currentTarget.style.setProperty('--card-y', `${event.clientY - bounds.top}px`)
-	}
-
-	const className = cn(
-		'project-card group flex h-full flex-col gap-3 rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6d28d9]',
-		project.layout
-	)
-	const content = (
-		<>
-			<div
-				// inline-size container: ukuran teks panel deskripsi (cqw) mengikuti lebar kartu.
-				className="project-cover relative aspect-[4/5] min-h-[200px] flex-1 overflow-hidden rounded-[22px] [container-type:inline-size] md:aspect-auto"
-				style={{ backgroundColor: project.color }}
-			>
-				{project.cover && (
-					// Container query: isi cover (misalnya wordmark) bisa diskalakan dengan unit cqw mengikuti lebar kartu.
-					<div className="project-cover-art absolute inset-0 z-[1] flex items-center justify-center p-[16%] [container-type:inline-size]">
-						{project.cover}
-					</div>
-				)}
-				<div className="project-cover-grain" aria-hidden="true" />
-				<div className="project-cover-shine" aria-hidden="true" />
-				<div className="project-cover-vignette" aria-hidden="true" />
-				{project.overview && (
-					<span className="project-card-cta absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1b0f2a]/80 px-3.5 py-1.5 font-mono text-[10px] leading-none tracking-[0.09em] text-[#f6f1ff] uppercase shadow-[0_12px_28px_-10px_rgb(10_4_20/0.8)] backdrop-blur-md">
-						Lihat detail
-						<IconArrowUpRight className="size-3.5" aria-hidden="true" />
-					</span>
-				)}
-			</div>
-
-			<div className="flex flex-col gap-1 px-0.5">
-				<span className="font-mono text-[10px] leading-none tracking-[0.09em] text-[#523d69] uppercase">
-					{project.tags.join(' / ')}
-				</span>
-				<span className="font-serif text-[25px] leading-none text-[#2b1741] transition-transform duration-500 ease-out group-hover:translate-x-1 sm:text-[28px]">
-					{project.title}
-				</span>
-				{project.description && (
-					<p className="project-card-caption mt-1.5 max-w-prose text-sm leading-relaxed text-[#523d69]">
-						{project.description}
-					</p>
-				)}
-			</div>
-		</>
-	)
-
-	if (!project.overview) {
-		return (
-			<div onPointerMove={handlePointerMove} className={className}>
-				{content}
-			</div>
-		)
-	}
-
+function MobileProjectCard({
+	project,
+	index,
+	onOpen
+}: {
+	project: Project
+	index: number
+	onOpen: (project: Project) => void
+}) {
 	return (
 		<button
 			type="button"
 			aria-haspopup="dialog"
 			onClick={() => onOpen(project)}
-			onPointerMove={handlePointerMove}
-			className={cn(className, 'cursor-pointer text-left')}
+			className="project-card group flex cursor-pointer flex-col gap-3.5 rounded-[22px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6d28d9]"
 		>
-			{content}
+			<div
+				className="project-cover relative aspect-[16/11] w-full overflow-hidden rounded-[22px] [container-type:inline-size]"
+				style={{ backgroundColor: project.color }}
+			>
+				{project.cover && (
+					<div className="project-cover-art absolute inset-0 z-[1] flex items-center justify-center p-[14%] [container-type:inline-size]">
+						{project.cover}
+					</div>
+				)}
+				<div className="project-cover-grain" aria-hidden="true" />
+				<div className="project-cover-shine" aria-hidden="true" />
+			</div>
+
+			<div className="flex flex-col gap-1.5 px-0.5">
+				<div className="flex items-center justify-between gap-2">
+					<span className="font-mono text-[10px] leading-none tracking-[0.09em] text-[#523d69] uppercase">
+						{String(index + 1).padStart(2, '0')} · {project.tags.join(' / ')}
+					</span>
+					<IconArrowUpRight className="size-4 shrink-0 text-[#523d69]" aria-hidden="true" />
+				</div>
+				<span className="font-serif text-[26px] leading-none text-[#2b1741]">{project.title}</span>
+				{project.description && (
+					<p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-[#523d69]">{project.description}</p>
+				)}
+			</div>
 		</button>
 	)
 }
@@ -537,15 +503,23 @@ function useWaterRipple() {
 	}, [])
 }
 
-/** Editorial project composition inspired by Emotion Agency's deliberately uneven art direction. */
+/** Interactive editorial project index dengan live preview di desktop dan grid bersih di mobile. */
 function ProjectShowcase({ className, ...props }: React.ComponentProps<'section'>) {
 	const setSectionNode = useWaterRipple()
+	const [previewIndex, setPreviewIndex] = React.useState(0)
 	const [activeProject, setActiveProject] = React.useState<Project | null>(null)
+	const previewProject = PROJECTS[previewIndex] ?? PROJECTS[0]
+
+	const handlePreviewPointerMove = (event: React.PointerEvent<HTMLElement>) => {
+		const bounds = event.currentTarget.getBoundingClientRect()
+		event.currentTarget.style.setProperty('--card-x', `${event.clientX - bounds.left}px`)
+		event.currentTarget.style.setProperty('--card-y', `${event.clientY - bounds.top}px`)
+	}
 
 	return (
 		<section
 			ref={setSectionNode}
-			className={cn('project-showcase relative isolate overflow-hidden py-24 sm:py-32 lg:py-40', className)}
+			className={cn('project-showcase relative isolate overflow-hidden py-24 sm:py-32', className)}
 			{...props}
 		>
 			{/* Riak tipis di batas atas/bawah hanya muncul saat section ini sedang di-scroll. */}
@@ -600,7 +574,7 @@ function ProjectShowcase({ className, ...props }: React.ComponentProps<'section'
 			</svg>
 
 			<div className="relative z-10 container mx-auto px-6">
-				<header className="mb-18 grid grid-cols-1 gap-y-5 sm:mb-24 sm:grid-cols-12 sm:items-start">
+				<header className="mb-14 grid grid-cols-1 gap-y-5 sm:mb-18 sm:grid-cols-12 sm:items-start">
 					<h2 className="font-serif sm:col-span-3 text-[clamp(3rem,6vw,6rem)] leading-[0.78] text-[#2b1741]">
 						SOME
 					</h2>
@@ -619,10 +593,146 @@ function ProjectShowcase({ className, ...props }: React.ComponentProps<'section'
 					</h2>
 				</header>
 
-				<div className="relative grid grid-cols-1 gap-x-6 gap-y-11 md:auto-rows-[64px] md:grid-cols-12 md:gap-y-8 lg:auto-rows-[72px]">
-					{PROJECTS.map((project) => (
-						<ProjectCard key={project.title} project={project} onOpen={setActiveProject} />
+				{/* Mobile & tablet: daftar kartu rapi 1–2 kolom. */}
+				<div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:hidden">
+					{PROJECTS.map((project, index) => (
+						<MobileProjectCard
+							key={project.title}
+							project={project}
+							index={index}
+							onOpen={setActiveProject}
+						/>
 					))}
+				</div>
+
+				{/* Desktop: index proyek interaktif di kiri + live cover preview di kanan. */}
+				<div className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-12">
+					<ol className="divide-y divide-[#2b1741]/15 border-y border-[#2b1741]/15 lg:col-span-7">
+						{PROJECTS.map((project, index) => {
+							const isSelected = index === previewIndex
+							return (
+								<li key={project.title}>
+									<button
+										type="button"
+										aria-haspopup="dialog"
+										onMouseEnter={() => setPreviewIndex(index)}
+										onFocus={() => setPreviewIndex(index)}
+										onClick={() => setActiveProject(project)}
+										className={cn(
+											'group flex w-full cursor-pointer items-center justify-between gap-6 px-4 py-6 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6d28d9]',
+											isSelected ? 'bg-white/65' : 'hover:bg-white/40'
+										)}
+									>
+										<div className="flex min-w-0 items-baseline gap-5">
+											<span
+												className={cn(
+													'w-6 shrink-0 font-mono text-xs transition-colors duration-300',
+													isSelected ? 'font-semibold text-[#6d28d9]' : 'text-[#523d69]/70'
+												)}
+											>
+												{String(index + 1).padStart(2, '0')}
+											</span>
+											<div className="min-w-0">
+												<span
+													className={cn(
+														'block font-serif text-[clamp(1.9rem,2.9vw,2.75rem)] leading-none text-[#2b1741] transition-transform duration-300 ease-out',
+														isSelected && 'translate-x-2'
+													)}
+												>
+													{project.title}
+												</span>
+											</div>
+										</div>
+
+										<div className="flex shrink-0 items-center gap-5">
+											<span className="hidden font-mono text-[10px] tracking-[0.1em] text-[#523d69] uppercase xl:inline">
+												{project.tags.slice(0, 2).join(' / ')}
+											</span>
+											<span
+												className={cn(
+													'flex size-10 items-center justify-center rounded-full border transition-all duration-300',
+													isSelected
+														? 'border-[#2b1741] bg-[#2b1741] text-[#f6f1ff]'
+														: 'border-[#2b1741]/20 text-[#2b1741]/70 group-hover:border-[#2b1741]/50'
+												)}
+												aria-hidden="true"
+											>
+												<IconArrowUpRight
+													className={cn(
+														'size-4 transition-transform duration-300',
+														isSelected && 'translate-x-0.5 -translate-y-0.5'
+													)}
+												/>
+											</span>
+										</div>
+									</button>
+								</li>
+							)
+						})}
+					</ol>
+
+					<div className="lg:sticky lg:top-28 lg:col-span-5">
+						<button
+							type="button"
+							aria-haspopup="dialog"
+							onClick={() => setActiveProject(previewProject)}
+							onPointerMove={handlePreviewPointerMove}
+							className="project-card group flex w-full cursor-pointer flex-col gap-5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6d28d9]"
+						>
+							<div
+								key={previewProject.title}
+								className="project-cover project-preview-swap relative aspect-[4/3] w-full overflow-hidden rounded-[24px] [container-type:inline-size]"
+								style={{ backgroundColor: previewProject.color }}
+							>
+								{previewProject.cover && (
+									<div className="project-cover-art absolute inset-0 z-[1] flex items-center justify-center p-[14%] [container-type:inline-size]">
+										{previewProject.cover}
+									</div>
+								)}
+								<div className="project-cover-grain" aria-hidden="true" />
+								<div className="project-cover-shine" aria-hidden="true" />
+							</div>
+
+							<div
+								key={`${previewProject.title}-meta`}
+								className="project-preview-swap flex flex-col gap-3 px-1"
+							>
+								<div className="flex items-center justify-between gap-3">
+									<span className="font-mono text-[10px] leading-none tracking-[0.1em] text-[#523d69] uppercase">
+										{String(previewIndex + 1).padStart(2, '0')} · {previewProject.tags.join(' / ')}
+									</span>
+									<span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-[0.1em] text-[#6d28d9] uppercase transition-transform duration-300 group-hover:translate-x-0.5">
+										Lihat detail
+										<IconArrowUpRight className="size-3.5" aria-hidden="true" />
+									</span>
+								</div>
+
+								{previewProject.description && (
+									<p className="text-[15px] leading-relaxed text-[#3b2752]">
+										{previewProject.description}
+									</p>
+								)}
+
+								{previewProject.stack && previewProject.stack.length > 0 && (
+									<ul className="flex flex-wrap gap-1.5 pt-0.5">
+										{previewProject.stack.slice(0, 5).map((item) => (
+											<li
+												key={item}
+												className="rounded-full border border-[#2b1741]/15 bg-white/70 px-2.5 py-1 font-mono text-[10px] text-[#2b1741]"
+											>
+												{item}
+											</li>
+										))}
+										{previewProject.stack.length > 5 && (
+											<li className="rounded-full border border-[#2b1741]/10 bg-white/40 px-2.5 py-1 font-mono text-[10px] text-[#523d69]">
+												+{previewProject.stack.length - 5}
+											</li>
+										)}
+									</ul>
+								)}
+							</div>
+						</button>
+					</div>
 				</div>
 			</div>
 
