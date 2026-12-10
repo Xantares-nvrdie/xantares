@@ -1,12 +1,11 @@
-import * as React from 'react'
-
+import { IconBrandGithub, IconBrandLinkedin, IconMail } from '@tabler/icons-react'
+import type * as React from 'react'
 import { cn } from '@/lib/utils'
-import { IconBrandGithub, IconMail } from '@tabler/icons-react'
 import { LocalTime } from './local-time'
 
-// LinkedIn sengaja belum ada: tambahkan lagi begitu URL profil aslinya tersedia, jangan arahkan ke linkedin.com umum.
 const LINKS = [
 	{ name: 'GitHub', href: 'https://github.com/Xantares-nvrdie', icon: IconBrandGithub },
+	{ name: 'LinkedIn', href: 'https://www.linkedin.com/in/bintangfajarputra', icon: IconBrandLinkedin },
 	{ name: 'Email', href: 'mailto:bintangfajarputra@gmail.com', icon: IconMail }
 ]
 
