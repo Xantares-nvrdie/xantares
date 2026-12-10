@@ -23,9 +23,24 @@ const instrumentSerif = Instrument_Serif({
 })
 
 export const metadata: Metadata = {
+	metadataBase: new URL('https://xantares.vercel.app'),
 	title: 'Bintang Fajar Putra Pamungkas | Xantares',
 	description:
-		'Portfolio Bintang Fajar Putra Pamungkas (Xantares), mahasiswa Ilmu Komputer UPI Bandung yang mencari magang dan proyek freelance di bidang Frontend, Fullstack, Backend, dan Data Science.'
+		'Portfolio Bintang Fajar Putra Pamungkas (Xantares), mahasiswa Ilmu Komputer UPI Bandung yang membangun aplikasi web fullstack serta proyek data science dan machine learning.',
+	openGraph: {
+		type: 'website',
+		locale: 'id_ID',
+		url: 'https://xantares.vercel.app',
+		siteName: 'Xantares — Portfolio',
+		title: 'Bintang Fajar Putra Pamungkas | Xantares',
+		description:
+			'Fullstack Developer & Machine Learning Enthusiast — Mahasiswa Ilmu Komputer UPI Bandung. Lihat proyek, pengalaman, sertifikasi, dan CV.'
+	},
+	twitter: {
+		card: 'summary_large_image',
+		title: 'Bintang Fajar Putra Pamungkas | Xantares',
+		description: 'Fullstack Developer & Machine Learning Enthusiast — Mahasiswa Ilmu Komputer UPI Bandung.'
+	}
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

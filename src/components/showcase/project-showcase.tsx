@@ -370,37 +370,45 @@ const PROJECTS: Project[] = [
 	},
 	{
 		title: 'Data Slayer 4.0',
-		tags: ['Machine Learning', 'Data Science', 'Python'],
+		tags: ['Computer Vision', 'Deep Learning', 'PyTorch'],
 		description:
-			'Proyek kompetisi Machine Learning Data Slayer 4.0: eksplorasi data, feature engineering, pemodelan prediktif, dan evaluasi model.',
+			'Deteksi kecurangan ujian berbasis video multi-stream (VideoMAE, Swin3D, KeypointRCNN, DINOv2) dengan ensemble MLP Stacker — Rank 25 Leaderboard (Macro F1: 0.8699).',
 		tagline:
-			'Solusi Machine Learning untuk kompetisi Data Slayer 4.0 — dari pembersihan data dan feature engineering hingga optimasi model prediktif.',
-		// TODO: isi masalah/dataset spesifik dari lomba Data Slayer 4.0 yang kamu kerjakan.
+			'Sistem deteksi kecurangan ujian berbasis video (1.515 sequence 30 frame) menggunakan ensemble multi-stream Computer Vision — Rank 25 Kaggle Leaderboard.',
 		problem:
-			'Kompetisi Data Slayer 4.0 menuntut pipeline Machine Learning yang rapi untuk mengolah dataset mentah yang kompleks menjadi prediksi akurat dengan generalisasi yang baik terhadap data uji.',
-		// TODO: ceritakan alur eksperimen, model terbaik, dan metrik evaluasinya (misalnya F1/RMSE/AUC).
+			'Data latih berupa 416 video penuh (16 detik, 1280×720) yang hanya berlabel per video, sedangkan data uji berupa 1.515 potongan 1 detik (30 frame, 640×360) dari subjek baru. Tantangan utamanya adalah label noise temporal, domain shift resolusi, serta pasangan kelas yang hampir identik pada frame tunggal seperti Checking Smartwatch vs Using Smartwatch dan Looking Around vs Repeated Peeking.',
 		overview:
-			'Membangun pipeline end-to-end mulai dari Exploratory Data Analysis (EDA), penanganan missing value dan outlier, feature engineering, hingga perbandingan dan hyperparameter tuning beberapa algoritma Machine Learning.\n\nValidasi dilakukan dengan skema cross-validation untuk menjaga konsistensi skor antara data latih dan data uji.',
-		// TODO: isi peran spesifikmu, ukuran tim, dan pencapaian (misalnya finalis / peringkat leaderboard).
-		role: undefined,
-		team: undefined,
+			'Pipeline dibangun dengan validasi GroupKFold 5-fold ketat per subjek agar identitas peserta tidak bocor antar fold, dilengkapi simulasi domain test (downscale 640×360 + kompresi JPEG) dan deteksi posisi peserta berbasis FasterRCNN untuk menghasilkan crop adaptif (square 360×360, wide 460×360, serta split-canvas fokus mata dan tangan).\n\nUntuk mengatasi label noise temporal, tim melakukan anotasi manual video front, mentransfer segmen aktif ke kamera side dengan estimasi lag gerak, dan menerapkan profil onset-7. Prediksi Out-Of-Fold dari seluruh stream video dan pose lalu digabungkan lewat MLP Stacker dengan optimasi threshold berbasis Macro F1 hingga mencapai skor 0.8699 (Rank 25).',
+		team: 'Tim Raurus (3 orang) · Rank 25 Leaderboard (Macro F1: 0.8699)',
 		highlights: [
 			{
-				title: 'Exploratory Data Analysis & Preprocessing',
-				body: 'Analisis distribusi fitur, deteksi anomali, serta pembersihan dan transformasi data agar siap dilatih.'
+				title: 'Multi-Stream Video Backbones',
+				body: 'Menggabungkan VideoMAE-Large, VideoMAE-Base, dan Swin3D-Base pada variasi crop (square, wide 460×360, dan split-canvas mata/tangan) sehingga tiap stream menangkap konteks berbeda dari gerak mikro hingga area meja.'
 			},
 			{
-				title: 'Feature Engineering & Seleksi Fitur',
-				body: 'Merancang fitur turunan yang relevan dengan domain masalah untuk meningkatkan daya prediksi model.'
+				title: 'Pose Kinematics & DINOv2 ROI Features',
+				body: 'Mengekstrak 17 keypoint tubuh lewat KeypointRCNN menjadi vektor kinematika 96 dimensi serta embedding 768 dimensi DINOv2 pada patch kepala dan tangan di sepanjang 30 frame.'
 			},
 			{
-				title: 'Modeling, Tuning & Validasi',
-				body: 'Eksperimen beberapa kandidat model, tuning hyperparameter, dan evaluasi berbasis cross-validation untuk mencegah overfitting.'
+				title: 'Anotasi Temporal & Transfer Lag Front–Side',
+				body: 'Menangani label video yang noisy lewat anotasi manual segmen curang, sinkronisasi lag kurva gerak kamera front ke side, dan pelunakan target onset-7.'
+			},
+			{
+				title: 'Anti-Leakage GroupKFold & MLP Stacker',
+				body: 'Seluruh 26 subjek dipisah ketat dalam 5-fold GroupKFold; prediksi OOF seluruh stream digabung menggunakan MLP Stacker dan threshold Macro F1 yang dikalibrasi.'
 			}
 		],
-		// TODO: sesuaikan library/model yang dipakai (misalnya XGBoost, LightGBM, CatBoost, PyTorch, Optuna).
-		stack: ['Python', 'Pandas', 'Scikit-learn', 'Jupyter Notebook'],
-		// TODO: tambahkan URL repo GitHub jika sudah dipublikasikan.
+		stack: [
+			'Python',
+			'PyTorch',
+			'VideoMAE',
+			'Swin3D',
+			'DINOv2',
+			'FasterRCNN',
+			'KeypointRCNN',
+			'OpenCV',
+			'Scikit-learn'
+		],
 		repo: undefined,
 		color: '#13111c',
 		cover: (
