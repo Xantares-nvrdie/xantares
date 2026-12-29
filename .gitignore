@@ -95,3 +95,4 @@ bun.lockb
 *.glb
 
 !public/models/gta5finalsmartrig.glb
+/me/

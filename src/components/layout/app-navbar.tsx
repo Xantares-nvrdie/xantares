@@ -1,58 +1,39 @@
-'use client'
+import { LogoStar } from '@/components/brand/logo'
+import { CV_PATH } from '@/lib/site'
 
-import { useState } from 'react'
-
-import {
-	Navbar,
-	NavBody,
-	NavItems,
-	MobileNav,
-	MobileNavHeader,
-	MobileNavMenu,
-	MobileNavToggle,
-	NavbarLogo
-} from '@/components/ui/resizable-navbar'
-
-/** Anchor ke section di halaman utama, scroll-nya dihaluskan lewat `scroll-behavior` di globals.css. */
-const navItems = [
-	{ name: 'Home', link: '#home' },
-	{ name: 'Projects', link: '#projects' },
-	{ name: 'About Me', link: '#about' },
-	{ name: 'Contact', link: '#contact' }
+const NAV = [
+	{ name: 'Proyek', link: '#proyek' },
+	{ name: 'Tentang', link: '#tentang' },
+	{ name: 'Kontak', link: '#kontak' }
 ]
 
 export default function AppNavbar() {
-	const [open, setOpen] = useState(false)
-
 	return (
-		<Navbar className="fixed top-5 left-0 z-50 w-full bg-transparent">
-			<NavBody>
-				<NavbarLogo />
-				<NavItems items={navItems} />
-			</NavBody>
-
-			<MobileNav>
-				<MobileNavHeader>
-					<NavbarLogo />
-
-					<div className="flex items-center gap-2">
-						<MobileNavToggle isOpen={open} onClick={() => setOpen(!open)} />
-					</div>
-				</MobileNavHeader>
-
-				<MobileNavMenu isOpen={open} onClose={() => setOpen(false)}>
-					{navItems.map((item) => (
-						<a
-							key={item.name}
-							href={item.link}
-							className="text-sm font-medium"
-							onClick={() => setOpen(false)}
-						>
+		<header className="fixed inset-x-0 top-3 z-40 px-3 sm:top-4">
+			<nav
+				aria-label="Utama"
+				className="bg-night/85 mx-auto flex max-w-3xl items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-4 text-white shadow-lg backdrop-blur-md"
+			>
+				<a href="#beranda" className="font-display flex items-center gap-2 py-2 text-lg font-bold">
+					<LogoStar className="size-6" />
+					<span className="max-[380px]:sr-only">Xantares</span>
+				</a>
+				<div className="flex items-center text-sm font-semibold">
+					{NAV.map((item) => (
+						<a key={item.link} href={item.link} className="hover:bg-white/10 rounded-full px-3 py-2.5 sm:px-4">
 							{item.name}
 						</a>
 					))}
-				</MobileNavMenu>
-			</MobileNav>
-		</Navbar>
+					<a
+						href={CV_PATH}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="bg-sun text-ink ml-1 rounded-full px-5 py-2.5 max-sm:hidden"
+					>
+						Lihat CV
+					</a>
+				</div>
+			</nav>
+		</header>
 	)
 }

@@ -1,25 +1,21 @@
-import type { Metadata } from 'next'
-import { Geist_Mono, Instrument_Serif, Syne } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Bricolage_Grotesque, Figtree, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import AppNavbar from '@/components/layout/app-navbar'
 
-const syne = Syne({
-	variable: '--font-syne',
-	subsets: ['latin'],
-	weight: ['400', '500', '600', '700', '800']
+const bricolage = Bricolage_Grotesque({
+	variable: '--font-bricolage',
+	subsets: ['latin']
+})
+
+const figtree = Figtree({
+	variable: '--font-figtree',
+	subsets: ['latin']
 })
 
 const geistMono = Geist_Mono({
 	variable: '--font-geist-mono',
 	subsets: ['latin']
-})
-
-/** Serif aksen buat headline editorial (dipakai di showcase & judul hero). */
-const instrumentSerif = Instrument_Serif({
-	variable: '--font-instrument-serif',
-	subsets: ['latin'],
-	weight: ['400'],
-	style: ['normal', 'italic']
 })
 
 export const metadata: Metadata = {
@@ -31,28 +27,27 @@ export const metadata: Metadata = {
 		type: 'website',
 		locale: 'id_ID',
 		url: 'https://xantares.vercel.app',
-		siteName: 'Xantares — Portfolio',
+		siteName: 'Xantares',
 		title: 'Bintang Fajar Putra Pamungkas | Xantares',
-		description:
-			'Fullstack Developer & Machine Learning Enthusiast — Mahasiswa Ilmu Komputer UPI Bandung. Lihat proyek, pengalaman, sertifikasi, dan CV.'
+		description: 'Fullstack developer dan machine learning, mahasiswa Ilmu Komputer UPI Bandung.'
 	},
 	twitter: {
 		card: 'summary_large_image',
 		title: 'Bintang Fajar Putra Pamungkas | Xantares',
-		description: 'Fullstack Developer & Machine Learning Enthusiast — Mahasiswa Ilmu Komputer UPI Bandung.'
+		description: 'Fullstack developer dan machine learning, mahasiswa Ilmu Komputer UPI Bandung.'
 	}
+}
+
+export const viewport: Viewport = {
+	themeColor: '#1c1f57'
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
 	return (
 		<html lang="id">
-			<body
-				className={`${syne.variable} ${geistMono.variable} ${instrumentSerif.variable} min-h-screen font-sans antialiased`}
-			>
+			<body className={`${bricolage.variable} ${figtree.variable} ${geistMono.variable} font-sans antialiased`}>
 				<AppNavbar />
-				<div className="relative min-h-screen">
-					<main className="relative z-10">{children}</main>
-				</div>
+				{children}
 			</body>
 		</html>
 	)

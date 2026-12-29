@@ -3,19 +3,21 @@
 import { useActionState } from 'react'
 import { IconSend } from '@tabler/icons-react'
 
-import { Button } from '@/components/ui/button'
 import { sendMessage, type ContactState } from './send-message'
 
 const inputClass =
-	'w-full rounded-lg border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-neutral-600 focus:border-purple-500'
+	'w-full rounded-xl border-2 border-ink/20 bg-white px-4 py-3 text-base text-ink placeholder:text-ink/50 focus:border-dusk focus:outline-2 focus:outline-dusk'
 
 function ContactForm() {
 	const [state, action, pending] = useActionState<ContactState, FormData>(sendMessage, null)
 
 	return (
-		<form action={action} className="space-y-4 rounded-xl border border-neutral-800 bg-neutral-900/50 p-6">
+		<form
+			action={action}
+			className="space-y-4 rounded-3xl border-[3px] border-ink bg-white p-6 text-ink shadow-[8px_8px_0_var(--color-ink)] sm:p-8"
+		>
 			<div className="grid gap-4 sm:grid-cols-2">
-				<label className="space-y-2 text-sm text-neutral-400">
+				<label className="space-y-2 text-sm font-semibold">
 					Nama
 					<input
 						name="name"
@@ -27,7 +29,7 @@ function ContactForm() {
 						className={inputClass}
 					/>
 				</label>
-				<label className="space-y-2 text-sm text-neutral-400">
+				<label className="space-y-2 text-sm font-semibold">
 					Email
 					<input
 						name="email"
@@ -42,7 +44,7 @@ function ContactForm() {
 				</label>
 			</div>
 
-			<label className="block space-y-2 text-sm text-neutral-400">
+			<label className="block space-y-2 text-sm font-semibold">
 				Pesan
 				<textarea
 					name="message"
@@ -60,12 +62,16 @@ function ContactForm() {
 			<input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
 			<div className="flex flex-wrap items-center gap-4">
-				<Button type="submit" size="lg" disabled={pending} className="bg-purple-600 text-white hover:bg-purple-500">
-					<IconSend />
+				<button
+					type="submit"
+					disabled={pending}
+					className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-sun px-6 py-3.5 font-bold disabled:opacity-60"
+				>
+					<IconSend className="size-5" aria-hidden="true" />
 					{pending ? 'Mengirim...' : 'Kirim pesan'}
-				</Button>
+				</button>
 				{state && (
-					<p role="status" className={state.ok ? 'text-sm text-green-500' : 'text-sm text-red-400'}>
+					<p role="status" className={state.ok ? 'font-semibold text-green-800' : 'font-semibold text-red-700'}>
 						{state.message}
 					</p>
 				)}
