@@ -358,3 +358,15 @@
 		}
 	}
 }
+
+.swan-footer {
+	background-image: radial-gradient(ellipse 55% 70% at 50% 72%, #321845, transparent);
+}
+
+/* Ubah tinta gelap menjadi ungu muda pada video dan poster, dengan fokus pada angsa. */
+.swan-footer video {
+	filter: grayscale(1) invert(1) contrast(1.24) sepia(0.7) hue-rotate(220deg) saturate(2.7) brightness(0.95);
+	mask-image:
+		linear-gradient(transparent, black 20%), radial-gradient(ellipse 58% 84% at 47% 37%, #000 21%, #0009 69%, #0004);
+	mask-composite: intersect;
+}

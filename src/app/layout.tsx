@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Geist_Mono, Instrument_Serif, Syne } from 'next/font/google'
 import './globals.css'
 import AppNavbar from '@/components/layout/app-navbar'
+import { SwanFooter } from '@/components/layout/swan-footer'
 
 const syne = Syne({
 	variable: '--font-syne',
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 				<div className="relative min-h-screen">
 					<main className="relative z-10">{children}</main>
 				</div>
+				<SwanFooter />
 			</body>
 		</html>
 	)
