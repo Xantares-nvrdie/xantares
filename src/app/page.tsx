@@ -53,7 +53,7 @@ export default function Home() {
 									<CertificationCard className="flex-1" />
 								</BentoCard>
 
-								{/* Kuda dot-matrix berlari dengan efek glitch */}
+								{/* Kuda berlari dari karakter ASCII */}
 								<BentoCard className="p-0">
 									<HorseCard className="border-none" />
 								</BentoCard>

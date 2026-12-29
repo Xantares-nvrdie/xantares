@@ -7,7 +7,7 @@ import { drawHorse } from './horse-dots'
 
 const FRAME_MS = 1000 / 30
 /** Pose diam untuk pengunjung dengan "reduce motion" (dan titik awal animasi). */
-const STATIC_TIME = 0.25
+const STATIC_TIME = 0
 
 function HorseCard({ className, ...props }: React.ComponentProps<'div'>) {
 	const canvasRef = React.useRef<HTMLCanvasElement>(null)
@@ -17,7 +17,8 @@ function HorseCard({ className, ...props }: React.ComponentProps<'div'>) {
 		const ctx = canvas?.getContext('2d')
 		if (!canvas || !ctx) return
 
-		const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+		let visible = false
 		const start = performance.now()
 		let width = 0
 		let height = 0
@@ -25,13 +26,14 @@ function HorseCard({ className, ...props }: React.ComponentProps<'div'>) {
 		let frame = 0
 		let last = 0
 
-		const draw = () => drawHorse(ctx, width, height, time, animate)
+		const draw = () => drawHorse(ctx, width, height, time)
 
-		// Ukuran canvas mengikuti kartu, dengan resolusi layar (maks 2x) supaya titiknya tajam.
+		// Sediakan cukup piksel untuk huruf kecil, termasuk saat kartu menyempit.
 		const resizeObserver = new ResizeObserver(() => {
-			const dpr = Math.min(window.devicePixelRatio || 1, 2)
 			width = canvas.clientWidth
 			height = canvas.clientHeight
+			if (!width || !height) return
+			const dpr = Math.min(4, Math.max(2, 600 / width))
 			canvas.width = Math.round(width * dpr)
 			canvas.height = Math.round(height * dpr)
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -42,19 +44,30 @@ function HorseCard({ className, ...props }: React.ComponentProps<'div'>) {
 		const tick = (now: number) => {
 			frame = requestAnimationFrame(tick)
 			if (now - last < FRAME_MS) return
-			last = now
+			last = now - ((now - last) % FRAME_MS)
 			time = STATIC_TIME + (now - start) / 1000
 			draw()
 		}
 
 		// Hanya animasi saat kartu terlihat, supaya hemat baterai saat di-scroll jauh.
-		const intersectionObserver = new IntersectionObserver(([entry]) => {
+		const updateAnimation = () => {
 			cancelAnimationFrame(frame)
-			if (animate && entry.isIntersecting) frame = requestAnimationFrame(tick)
+			if (reducedMotion.matches) {
+				time = STATIC_TIME
+				draw()
+			} else if (visible) {
+				frame = requestAnimationFrame(tick)
+			}
+		}
+		const intersectionObserver = new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting
+			updateAnimation()
 		})
+		reducedMotion.addEventListener('change', updateAnimation)
 		intersectionObserver.observe(canvas)
 
 		return () => {
+			reducedMotion.removeEventListener('change', updateAnimation)
 			resizeObserver.disconnect()
 			intersectionObserver.disconnect()
 			cancelAnimationFrame(frame)
@@ -64,16 +77,16 @@ function HorseCard({ className, ...props }: React.ComponentProps<'div'>) {
 	return (
 		<div
 			role="img"
-			aria-label="Animasi kuda dot-matrix yang berlari dengan efek glitch warna"
+			aria-label="Kuda berlari dengan surai berkibar, digambar dari karakter ASCII"
 			className={cn(
-				'relative min-h-[150px] flex-1 overflow-hidden rounded-2xl border border-neutral-800 bg-black bg-[radial-gradient(ellipse_at_50%_60%,rgb(45_212_191/0.08),transparent_70%)]',
+				'relative min-h-[150px] flex-1 overflow-hidden rounded-2xl border border-neutral-800 bg-black bg-[radial-gradient(ellipse_at_50%_60%,rgb(139_70_246/0.2),transparent_70%)]',
 				className
 			)}
 			{...props}
 		>
 			<canvas
 				ref={canvasRef}
-				className="pointer-events-none absolute inset-0 size-full drop-shadow-[0_0_6px_rgb(120_220_215/0.25)]"
+				className="pointer-events-none absolute inset-0 size-full drop-shadow-[0_0_6px_rgb(178_111_255/0.38)]"
 			/>
 		</div>
 	)
