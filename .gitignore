@@ -90,6 +90,7 @@ bun.lockb
 *.tsbuildinfo
 
 
+/me/
 /.kiro/
 
 *.glb
